@@ -16,6 +16,7 @@ import {
   sortMemos,
   toLocalDateKey,
 } from '@/src/utils/format';
+import { toggleTaskAtIndex } from '@/src/utils/markdown';
 
 const CONFIG_KEY = 'zhijian_memos_connection';
 const PAGE_SIZE = 20;
@@ -425,6 +426,71 @@ export async function updateMemoWithAttachments(payload: {
   return updated;
 }
 
+const taskSyncQueues = new Map<string, Promise<void>>();
+const confirmedTaskContent = new Map<string, string>();
+
+export function toggleMemoTask(
+  memo: MemoItem,
+  taskIndex: number,
+  checked: boolean
+): Promise<void> {
+  const api = client.value;
+  if (!api || memo.state === 'ARCHIVED') {
+    return Promise.resolve();
+  }
+
+  const currentMemo = memos.value.find((item) => item.name === memo.name) ?? memo;
+  const nextContent = toggleTaskAtIndex(currentMemo.content, taskIndex, checked);
+  if (nextContent === null) {
+    return Promise.resolve();
+  }
+
+  if (!confirmedTaskContent.has(memo.name)) {
+    confirmedTaskContent.set(memo.name, currentMemo.content);
+  }
+
+  // Optimistic update so checkbox responds instantly
+  memos.value = memos.value.map((item) =>
+    item.name === memo.name ? { ...item, content: nextContent } : item
+  );
+
+  const prev = taskSyncQueues.get(memo.name) ?? Promise.resolve();
+  const taskPromise = prev.then(async () => {
+    try {
+      const updated = await api.updateMemo(
+        memo.name,
+        { content: nextContent },
+        ['content']
+      );
+      confirmedTaskContent.set(memo.name, updated.content ?? nextContent);
+    } catch (error) {
+      const rollbackContent = confirmedTaskContent.get(memo.name);
+      if (rollbackContent !== undefined) {
+        const latest = memos.value.find((item) => item.name === memo.name);
+        if (latest && latest.content === nextContent) {
+          memos.value = memos.value.map((item) =>
+            item.name === memo.name ? { ...item, content: rollbackContent } : item
+          );
+        }
+      }
+      pushToast(
+        error instanceof Error ? error.message : '更新待办失败，已还原状态',
+        'error'
+      );
+    }
+  });
+
+  taskSyncQueues.set(memo.name, taskPromise);
+  void taskPromise.finally(() => {
+    if (taskSyncQueues.get(memo.name) === taskPromise) {
+      taskSyncQueues.delete(memo.name);
+      confirmedTaskContent.delete(memo.name);
+    }
+  });
+
+  return taskPromise;
+}
+
 export async function togglePinMemo(memo: MemoItem): Promise<void> {
   const api = client.value;
   if (!api) return;
@@ -598,6 +664,7 @@ export function useMemosStore() {
     fetchMemos,
     createMemoWithAttachments,
     updateMemoWithAttachments,
+    toggleMemoTask,
     togglePinMemo,
     archiveMemo,
     restoreMemo,

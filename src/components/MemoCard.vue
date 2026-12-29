@@ -122,6 +122,11 @@ function handleRequestDelete() {
   menuOpen.value = false;
   emit('request-delete', props.memo);
 }
+
+function handleToggleTask(payload: { index: number; checked: boolean }) {
+  if (isArchived.value) return;
+  void store.toggleMemoTask(props.memo, payload.index, payload.checked);
+}
 </script>
 
 <template>
@@ -232,7 +237,9 @@ function handleRequestDelete() {
       <MarkdownContent
         v-if="memo.content"
         :content="memo.content"
+        :interactive-tasks="!isArchived"
         @click-tag="store.setTag($event)"
+        @toggle-task="handleToggleTask"
       />
 
       <!-- Attachments -->

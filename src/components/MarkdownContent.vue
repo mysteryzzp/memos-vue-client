@@ -2,15 +2,33 @@
 import { computed } from 'vue';
 import { renderMarkdownSafe } from '@/src/utils/markdown';
 
-const props = defineProps<{
-  content: string;
-}>();
+const props = withDefaults(
+  defineProps<{
+    content: string;
+    interactiveTasks?: boolean;
+  }>(),
+  {
+    interactiveTasks: false,
+  }
+);
 
 const emit = defineEmits<{
   (e: 'click-tag', tag: string): void;
+  (e: 'toggle-task', payload: { index: number; checked: boolean }): void;
 }>();
 
-const renderedHtml = computed(() => renderMarkdownSafe(props.content));
+const renderedHtml = computed(() =>
+  renderMarkdownSafe(props.content, { interactiveTasks: props.interactiveTasks })
+);
+
+function handleChange(event: Event) {
+  if (!props.interactiveTasks) return;
+  const target = event.target as HTMLInputElement | null;
+  if (!target || target.type !== 'checkbox' || target.dataset.taskIndex === undefined) return;
+  const index = Number.parseInt(target.dataset.taskIndex, 10);
+  if (Number.isNaN(index)) return;
+  emit('toggle-task', { index, checked: target.checked });
+}
 
 async function handleClick(event: MouseEvent) {
   const target = event.target as HTMLElement | null;
@@ -59,6 +77,7 @@ function handleKeydown(event: KeyboardEvent) {
     class="memo-prose"
     v-html="renderedHtml"
     @click="handleClick"
+    @change="handleChange"
     @keydown="handleKeydown"
   />
 </template>

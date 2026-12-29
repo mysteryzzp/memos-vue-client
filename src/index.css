@@ -211,6 +211,10 @@ body {
   width: 0.95rem;
   height: 0.95rem;
   flex-shrink: 0;
+  cursor: pointer;
+}
+
+.memo-prose li.memo-task-item input[type="checkbox"]:disabled {
   cursor: default;
 }
 

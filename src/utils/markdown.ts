@@ -155,7 +155,29 @@ function highlightInlineTags(html: string): string {
   return container.innerHTML;
 }
 
-export function renderMarkdownSafe(markdown: string): string {
+function decorateTaskCheckboxes(html: string, interactive: boolean): string {
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  const checkboxes = container.querySelectorAll('li.memo-task-item input[type="checkbox"]');
+  checkboxes.forEach((el, index) => {
+    const input = el as HTMLInputElement;
+    if (interactive) {
+      input.removeAttribute('disabled');
+      input.setAttribute('data-task-index', String(index));
+      input.setAttribute('aria-label', `切换第 ${index + 1} 项待办状态`);
+    } else {
+      input.setAttribute('disabled', '');
+    }
+  });
+
+  return container.innerHTML;
+}
+
+export function renderMarkdownSafe(
+  markdown: string,
+  options: { interactiveTasks?: boolean } = {}
+): string {
   if (!markdown) return '';
   const rawHtml = markedInstance.parse(markdown, { async: false }) as string;
   const sanitized = DOMPurify.sanitize(rawHtml, {
@@ -175,11 +197,73 @@ export function renderMarkdownSafe(markdown: string): string {
       'referrerpolicy',
       'data-tag',
       'data-copy-code',
+      'data-task-index',
       'role',
       'tabindex',
+      'aria-label',
     ],
     FORBID_TAGS: ['script', 'style', 'iframe', 'object', 'embed', 'form'],
   });
 
-  return highlightInlineTags(sanitized);
+  const withTags = highlightInlineTags(sanitized);
+  return decorateTaskCheckboxes(withTags, Boolean(options.interactiveTasks));
+}
+
+/**
+ * Toggle the N-th GFM task list checkbox inside raw Markdown while skipping fenced code blocks.
+ * Returns the updated Markdown string, or null if not found or unchanged.
+ */
+export function toggleTaskAtIndex(
+  markdown: string,
+  targetIndex: number,
+  checked: boolean
+): string | null {
+  if (targetIndex < 0) return null;
+
+  const lines = markdown.split(/\r?\n/);
+  const newline = markdown.includes('\r\n') ? '\r\n' : '\n';
+
+  let fenceChar: '`' | '~' | null = null;
+  let fenceLen = 0;
+  let taskIndex = 0;
+  let changed = false;
+
+  const taskLineRegex = /^(\s*(?:>\s*)*[-*+]\s+\[)([ xX])(\](?=\s|$).*)$/;
+  const fenceRegex = /^\s*(?:>\s*)*(`{3,}|~{3,})/;
+
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    const fenceMatch = line.match(fenceRegex);
+    if (fenceMatch) {
+      const marker = fenceMatch[1];
+      const ch = marker[0] as '`' | '~';
+      if (fenceChar === null) {
+        fenceChar = ch;
+        fenceLen = marker.length;
+      } else if (fenceChar === ch && marker.length >= fenceLen && /^\s*(?:>\s*)*(`+|~+)\s*$/.test(line)) {
+        fenceChar = null;
+        fenceLen = 0;
+      }
+      continue;
+    }
+
+    if (fenceChar !== null) continue;
+
+    const match = line.match(taskLineRegex);
+    if (!match) continue;
+
+    if (taskIndex === targetIndex) {
+      const [, before, currentMark, after] = match;
+      const nextMark = checked ? 'x' : ' ';
+      if (currentMark.toLowerCase() === nextMark) {
+        return null;
+      }
+      lines[i] = `${before}${nextMark}${after}`;
+      changed = true;
+      break;
+    }
+    taskIndex++;
+  }
+
+  return changed ? lines.join(newline) : null;
 }
