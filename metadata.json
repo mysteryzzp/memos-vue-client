@@ -1,0 +1,6 @@
+{
+  "name": "纸笺 · Memos 客户端",
+  "description": "清爽极简的纯前端 Memos 笔记客户端，使用 Vue 3 + Vite + TypeScript 构建，通过 Token 直连最新 /api 接口。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

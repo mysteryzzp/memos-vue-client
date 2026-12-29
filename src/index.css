@@ -1,0 +1,305 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-serif: "Lora", "Noto Serif SC", Georgia, "Songti SC", serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-canvas: var(--bg-canvas);
+  --color-surface: var(--bg-surface);
+  --color-surface-subtle: var(--bg-surface-subtle);
+  --color-line: var(--border-line);
+  --color-line-strong: var(--border-line-strong);
+  --color-ink: var(--text-ink);
+  --color-ink-muted: var(--text-muted);
+  --color-ink-subtle: var(--text-subtle);
+  --color-accent: var(--brand-accent);
+  --color-accent-hover: var(--brand-accent-hover);
+  --color-accent-soft: var(--brand-accent-soft);
+  --color-danger: var(--semantic-danger);
+  --color-danger-soft: var(--semantic-danger-soft);
+}
+
+:root {
+  --bg-canvas: #F7F6F2;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #EFEDE7;
+  --border-line: rgba(31, 30, 27, 0.085);
+  --border-line-strong: rgba(31, 30, 27, 0.16);
+  --text-ink: #1F1E1B;
+  --text-muted: #656158;
+  --text-subtle: #8C877C;
+  --brand-accent: #2F6F62;
+  --brand-accent-hover: #24584D;
+  --brand-accent-soft: rgba(47, 111, 98, 0.10);
+  --semantic-danger: #B84A42;
+  --semantic-danger-soft: rgba(184, 74, 66, 0.10);
+
+  --heat-0: #EAE7E0;
+  --heat-1: #C2DBD4;
+  --heat-2: #88B8AC;
+  --heat-3: #4E9082;
+  --heat-4: #2F6F62;
+
+  --code-bg: #F3F1EC;
+  --blockquote-bg: #F7F6F2;
+  color-scheme: light;
+}
+
+.dark {
+  --bg-canvas: #141413;
+  --bg-surface: #1C1C1A;
+  --bg-surface-subtle: #252420;
+  --border-line: rgba(234, 231, 223, 0.085);
+  --border-line-strong: rgba(234, 231, 223, 0.17);
+  --text-ink: #EAE7DF;
+  --text-muted: #A39E93;
+  --text-subtle: #78736A;
+  --brand-accent: #63A697;
+  --brand-accent-hover: #78B9AA;
+  --brand-accent-soft: rgba(99, 166, 151, 0.15);
+  --semantic-danger: #E07A72;
+  --semantic-danger-soft: rgba(224, 122, 114, 0.15);
+
+  --heat-0: #252421;
+  --heat-1: #23423B;
+  --heat-2: #2E5F54;
+  --heat-3: #458576;
+  --heat-4: #63A697;
+
+  --code-bg: #23221F;
+  --blockquote-bg: #181816;
+  color-scheme: dark;
+}
+
+html,
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-canvas);
+  color: var(--text-ink);
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+.dark body {
+  letter-spacing: 0.008em;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Custom subtle scrollbars */
+::-webkit-scrollbar {
+  width: 7px;
+  height: 7px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-line-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-subtle);
+}
+
+/* Markdown Prose Styling (Paper Editorial) */
+.memo-prose {
+  font-size: 0.95rem;
+  line-height: 1.72;
+  color: var(--text-ink);
+  word-break: break-word;
+}
+
+.memo-prose > *:first-child {
+  margin-top: 0;
+}
+
+.memo-prose > *:last-child {
+  margin-bottom: 0;
+}
+
+.memo-prose p {
+  margin: 0.65em 0;
+}
+
+.memo-prose h1,
+.memo-prose h2,
+.memo-prose h3,
+.memo-prose h4 {
+  font-weight: 600;
+  line-height: 1.38;
+  margin: 1.1em 0 0.45em;
+  letter-spacing: -0.01em;
+}
+
+.memo-prose h1 {
+  font-size: 1.32rem;
+}
+
+.memo-prose h2 {
+  font-size: 1.16rem;
+}
+
+.memo-prose h3 {
+  font-size: 1.03rem;
+}
+
+.memo-prose h4 {
+  font-size: 0.95rem;
+}
+
+.memo-prose a {
+  color: var(--brand-accent);
+  text-decoration: underline;
+  text-decoration-color: var(--brand-accent-soft);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
+}
+
+.memo-prose a:hover {
+  text-decoration-color: var(--brand-accent);
+}
+
+.memo-prose strong {
+  font-weight: 600;
+}
+
+.memo-prose em {
+  font-style: italic;
+}
+
+.memo-prose del {
+  color: var(--text-subtle);
+  text-decoration: line-through;
+}
+
+.memo-prose ul,
+.memo-prose ol {
+  margin: 0.55em 0;
+  padding-left: 1.45em;
+}
+
+.memo-prose ul {
+  list-style-type: disc;
+}
+
+.memo-prose ol {
+  list-style-type: decimal;
+}
+
+.memo-prose li {
+  margin: 0.25em 0;
+}
+
+.memo-prose li.memo-task-item {
+  list-style: none;
+  margin-left: -1.45em;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+}
+
+.memo-prose li.memo-task-item input[type="checkbox"] {
+  margin-top: 0.34em;
+  accent-color: var(--brand-accent);
+  width: 0.95rem;
+  height: 0.95rem;
+  flex-shrink: 0;
+  cursor: default;
+}
+
+.memo-prose blockquote {
+  margin: 0.75em 0;
+  padding: 0.65rem 0.95rem;
+  background: var(--blockquote-bg);
+  border: 1px solid var(--border-line);
+  border-radius: 0.5rem;
+  color: var(--text-muted);
+}
+
+.memo-prose code {
+  font-family: var(--font-mono);
+  font-size: 0.84em;
+  background: var(--code-bg);
+  padding: 0.14em 0.4em;
+  border-radius: 0.28rem;
+  color: var(--text-ink);
+}
+
+.memo-prose pre {
+  margin: 0.8em 0;
+  padding: 0.85rem 1rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border-line);
+  border-radius: 0.5rem;
+  overflow-x: auto;
+  line-height: 1.55;
+}
+
+.memo-prose pre code {
+  background: transparent;
+  padding: 0;
+  font-size: 0.82rem;
+}
+
+.memo-prose hr {
+  border: 0;
+  border-top: 1px solid var(--border-line);
+  margin: 1.1em 0;
+}
+
+.memo-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 0.8em 0;
+  font-size: 0.88rem;
+}
+
+.memo-prose th,
+.memo-prose td {
+  border: 1px solid var(--border-line);
+  padding: 0.45rem 0.7rem;
+  text-align: left;
+}
+
+.memo-prose th {
+  background: var(--bg-surface-subtle);
+  font-weight: 600;
+}
+
+.memo-prose img {
+  max-width: 100%;
+  border-radius: 0.5rem;
+  margin: 0.5rem 0;
+  border: 1px solid var(--border-line);
+}
+
+.memo-inline-tag {
+  color: var(--brand-accent);
+  font-weight: 500;
+  cursor: pointer;
+  border-radius: 0.25rem;
+  padding: 0 0.1em;
+  transition: background-color 150ms ease;
+}
+
+.memo-inline-tag:hover {
+  background-color: var(--brand-accent-soft);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
