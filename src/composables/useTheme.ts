@@ -10,6 +10,17 @@ let initialized = false;
 function applyTheme(mode: ThemeMode): void {
   theme.value = mode;
   document.documentElement.classList.toggle('dark', mode === 'dark');
+
+  const themeColor = mode === 'dark' ? '#141413' : '#F7F6F2';
+  const metaTheme = document.querySelector('meta[name="theme-color"]');
+  if (metaTheme) {
+    metaTheme.setAttribute('content', themeColor);
+  }
+  const metaStatus = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+  if (metaStatus) {
+    metaStatus.setAttribute('content', mode === 'dark' ? 'black-translucent' : 'default');
+  }
+
   try {
     localStorage.setItem(THEME_KEY, mode);
   } catch {

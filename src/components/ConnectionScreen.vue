@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { Eye, EyeOff, Loader2, Moon, Sun, AlertCircle } from 'lucide-vue-next';
+import PWAInstallButton from './PWAInstallButton.vue';
 import { useMemosStore } from '@/src/composables/useMemosStore';
 import { useTheme } from '@/src/composables/useTheme';
 
@@ -25,7 +26,8 @@ async function handleSubmit() {
 
 <template>
   <div class="min-h-screen bg-canvas text-ink flex flex-col">
-    <div class="flex justify-end px-6 py-4">
+    <div class="flex justify-end items-center gap-1 px-6 py-4">
+      <PWAInstallButton compact />
       <button
         type="button"
         @click="toggleTheme"

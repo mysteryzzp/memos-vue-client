@@ -16,6 +16,8 @@ import ConnectionScreen from '@/src/components/ConnectionScreen.vue';
 import ImageLightbox from '@/src/components/ImageLightbox.vue';
 import MemoCard from '@/src/components/MemoCard.vue';
 import MemoComposer from '@/src/components/MemoComposer.vue';
+import OfflineBanner from '@/src/components/OfflineBanner.vue';
+import PWAInstallButton from '@/src/components/PWAInstallButton.vue';
 import SettingsModal from '@/src/components/SettingsModal.vue';
 import SidebarNav from '@/src/components/SidebarNav.vue';
 import ToastContainer from '@/src/components/ToastContainer.vue';
@@ -195,8 +197,9 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- Zone 3: Theme switch & Account settings -->
+        <!-- Zone 3: Install, Theme switch & Account settings -->
         <div class="flex items-center gap-1 shrink-0">
+          <PWAInstallButton compact />
           <button
             type="button"
             @click="toggleTheme"
@@ -394,6 +397,7 @@ onBeforeUnmount(() => {
       @cancel="pendingDeleteMemo = null"
       @confirm="handleConfirmDelete"
     />
+    <OfflineBanner />
     <ToastContainer />
   </div>
 </template>

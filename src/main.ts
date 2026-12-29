@@ -1,8 +1,10 @@
 import { createApp } from 'vue';
+import { registerSW } from 'virtual:pwa-register';
 import App from './App.vue';
 import { initTheme } from './composables/useTheme';
 import './index.css';
 
 initTheme();
+registerSW({ immediate: true });
 
 createApp(App).mount('#app');

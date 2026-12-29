@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted } from 'vue';
 import { LogOut, RefreshCw, X } from 'lucide-vue-next';
+import PWAInstallButton from './PWAInstallButton.vue';
 import { useMemosStore } from '@/src/composables/useMemosStore';
 
 const props = defineProps<{
@@ -106,14 +107,17 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="flex items-center justify-between gap-3 px-5 py-3.5 bg-canvas border-t border-line">
-            <button
-              type="button"
-              @click="handleRefresh"
-              class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-line-strong bg-surface hover:bg-surface-subtle text-[13px] text-ink transition-colors cursor-pointer"
-            >
-              <RefreshCw class="w-3.5 h-3.5" />
-              <span>立即同步</span>
-            </button>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                @click="handleRefresh"
+                class="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-lg border border-line-strong bg-surface hover:bg-surface-subtle text-[13px] text-ink transition-colors cursor-pointer"
+              >
+                <RefreshCw class="w-3.5 h-3.5" />
+                <span>立即同步</span>
+              </button>
+              <PWAInstallButton />
+            </div>
 
             <button
               type="button"
