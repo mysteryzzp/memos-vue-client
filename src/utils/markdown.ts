@@ -1,7 +1,19 @@
 import DOMPurify from 'dompurify';
+import hljs from 'highlight.js/lib/common';
 import { Marked } from 'marked';
 
 const TAG_REGEX = /(^|[\s(>.,;:!?"'([{，。；：！？、“‘「『（【])#([\p{L}\p{N}_\-/]{1,64})/gu;
+
+function escapeHtml(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeAttr(value: string): string {
+  return escapeHtml(value).replace(/"/g, '&quot;');
+}
 
 function createMarkedInstance(): Marked {
   const instance = new Marked({
@@ -11,13 +23,43 @@ function createMarkedInstance(): Marked {
 
   instance.use({
     renderer: {
+      code(token) {
+        const rawCode = token.text ?? '';
+        const rawLang = (token.lang ?? '').trim().split(/\s+/)[0].toLowerCase();
+        const isPlainText = rawLang === 'text' || rawLang === 'plaintext' || rawLang === 'txt';
+
+        let highlighted = '';
+        let displayLang = rawLang;
+
+        if (isPlainText) {
+          highlighted = escapeHtml(rawCode);
+        } else if (rawLang && hljs.getLanguage(rawLang)) {
+          highlighted = hljs.highlight(rawCode, {
+            language: rawLang,
+            ignoreIllegals: true,
+          }).value;
+        } else if (rawCode.trim().length > 0) {
+          const auto = hljs.highlightAuto(rawCode);
+          highlighted = auto.value;
+          if (!displayLang && auto.language) {
+            displayLang = auto.language;
+          }
+        } else {
+          highlighted = escapeHtml(rawCode);
+        }
+
+        const langClass = displayLang ? ` language-${escapeAttr(displayLang)}` : '';
+        const langLabel = displayLang
+          ? `<span class="memo-code-lang">${escapeHtml(displayLang)}</span>`
+          : `<span class="memo-code-lang"></span>`;
+
+        return `<div class="memo-code-block"><div class="memo-code-header">${langLabel}<button type="button" class="memo-code-copy" data-copy-code="true">复制</button></div><pre><code class="hljs${langClass}">${highlighted}</code></pre></div>\n`;
+      },
       listitem(this: unknown, token) {
         const renderer = this as {
           parser: { parse: (tokens: unknown[]) => string; parseInline: (tokens: unknown[]) => string };
         };
-        const rawText = token.task
-          ? renderer.parser.parse(token.tokens)
-          : renderer.parser.parse(token.tokens);
+        const rawText = renderer.parser.parse(token.tokens);
         if (token.task) {
           const checked = token.checked ? ' checked' : '';
           return `<li class="memo-task-item"><input type="checkbox" disabled${checked} /><div>${rawText.replace(/^<input[^>]*>/, '')}</div></li>\n`;
@@ -49,14 +91,6 @@ function createMarkedInstance(): Marked {
   return instance;
 }
 
-function escapeAttr(value: string): string {
-  return value
-    .replace(/&/g, '&amp;')
-    .replace(/"/g, '&quot;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
-}
-
 const markedInstance = createMarkedInstance();
 
 /**
@@ -70,13 +104,9 @@ function highlightInlineTags(html: string): string {
   const targets: Text[] = [];
   let node = walker.nextNode();
   while (node) {
-    const parentTag = node.parentElement?.tagName.toLowerCase();
+    const parentEl = node.parentElement;
     if (
-      parentTag !== 'code' &&
-      parentTag !== 'pre' &&
-      parentTag !== 'a' &&
-      parentTag !== 'script' &&
-      parentTag !== 'style'
+      !parentEl?.closest('pre, code, a, button, script, style')
     ) {
       targets.push(node as Text);
     }
@@ -144,6 +174,7 @@ export function renderMarkdownSafe(markdown: string): string {
       'loading',
       'referrerpolicy',
       'data-tag',
+      'data-copy-code',
       'role',
       'tabindex',
     ],

@@ -232,6 +232,47 @@ body {
   color: var(--text-ink);
 }
 
+.memo-code-block {
+  margin: 0.8em 0;
+  background: var(--code-bg);
+  border: 1px solid var(--border-line);
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.memo-code-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.32rem 0.75rem;
+  border-bottom: 1px solid var(--border-line);
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-subtle);
+}
+
+.memo-code-lang {
+  text-transform: lowercase;
+  user-select: none;
+}
+
+.memo-code-copy {
+  background: transparent;
+  border: none;
+  padding: 0.1rem 0.35rem;
+  border-radius: 0.25rem;
+  font-family: var(--font-sans);
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color 150ms ease, background-color 150ms ease;
+}
+
+.memo-code-copy:hover {
+  color: var(--text-ink);
+  background: var(--bg-surface-subtle);
+}
+
 .memo-prose pre {
   margin: 0.8em 0;
   padding: 0.85rem 1rem;
@@ -239,13 +280,130 @@ body {
   border: 1px solid var(--border-line);
   border-radius: 0.5rem;
   overflow-x: auto;
-  line-height: 1.55;
+  line-height: 1.58;
+}
+
+.memo-code-block pre {
+  margin: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0.78rem 0.95rem;
 }
 
 .memo-prose pre code {
   background: transparent;
   padding: 0;
   font-size: 0.82rem;
+  color: var(--hljs-fg);
+}
+
+/* Paper Editorial Syntax Highlighting */
+:root {
+  --hljs-fg: #2A2824;
+  --hljs-comment: #8A8479;
+  --hljs-keyword: #9E3E3B;
+  --hljs-string: #2A6E5C;
+  --hljs-number: #A05A22;
+  --hljs-title: #2E5C8A;
+  --hljs-type: #6E4A8C;
+  --hljs-variable: #B0453C;
+  --hljs-addition-bg: rgba(47, 111, 98, 0.12);
+  --hljs-deletion-bg: rgba(184, 74, 66, 0.12);
+}
+
+.dark {
+  --hljs-fg: #E6E2D8;
+  --hljs-comment: #7D786E;
+  --hljs-keyword: #E08783;
+  --hljs-string: #7CC0AC;
+  --hljs-number: #E2AA70;
+  --hljs-title: #86B6E2;
+  --hljs-type: #C4A4E0;
+  --hljs-variable: #E68F88;
+  --hljs-addition-bg: rgba(99, 166, 151, 0.16);
+  --hljs-deletion-bg: rgba(224, 122, 114, 0.16);
+}
+
+.hljs {
+  color: var(--hljs-fg);
+}
+
+.hljs-comment,
+.hljs-quote {
+  color: var(--hljs-comment);
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-meta .hljs-keyword,
+.hljs-doctag {
+  color: var(--hljs-keyword);
+  font-weight: 500;
+}
+
+.hljs-string,
+.hljs-regexp,
+.hljs-meta .hljs-string,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: var(--hljs-string);
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-symbol,
+.hljs-bullet,
+.hljs-link {
+  color: var(--hljs-number);
+}
+
+.hljs-title,
+.hljs-title.function_,
+.hljs-section,
+.hljs-selector-id {
+  color: var(--hljs-title);
+}
+
+.hljs-type,
+.hljs-built_in,
+.hljs-class .hljs-title,
+.hljs-title.class_,
+.hljs-attr,
+.hljs-attribute,
+.hljs-selector-class {
+  color: var(--hljs-type);
+}
+
+.hljs-variable,
+.hljs-template-variable,
+.hljs-name,
+.hljs-tag,
+.hljs-property {
+  color: var(--hljs-variable);
+}
+
+.hljs-meta {
+  color: var(--hljs-comment);
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: 600;
+}
+
+.hljs-addition {
+  color: var(--hljs-string);
+  background-color: var(--hljs-addition-bg);
+}
+
+.hljs-deletion {
+  color: var(--hljs-variable);
+  background-color: var(--hljs-deletion-bg);
 }
 
 .memo-prose hr {
