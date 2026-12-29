@@ -4,6 +4,7 @@ import { FileText, Globe, Loader2, Lock, Paperclip, Users, X } from 'lucide-vue-
 import MarkdownContent from './MarkdownContent.vue';
 import type { AttachmentItem, MemoVisibility } from '@/src/types/memos';
 import { formatFileSize } from '@/src/utils/format';
+import { handleSmartEnter, handleSmartTab } from '@/src/utils/textareaEditor';
 
 const props = withDefaults(
   defineProps<{
@@ -164,16 +165,10 @@ function handleKeydown(event: KeyboardEvent) {
     handleSubmit();
     return;
   }
-  if (event.key === 'Tab') {
-    event.preventDefault();
-    const el = textareaRef.value;
-    if (!el) return;
-    const start = el.selectionStart;
-    const end = el.selectionEnd;
-    content.value = `${content.value.slice(0, start)}  ${content.value.slice(end)}`;
-    void nextTick(() => {
-      el.selectionStart = el.selectionEnd = start + 2;
-    });
+  const el = textareaRef.value;
+  if (el) {
+    if (handleSmartEnter(event, el)) return;
+    if (handleSmartTab(event, el)) return;
   }
   if (event.key === 'Escape' && props.mode === 'edit') {
     emit('cancel');

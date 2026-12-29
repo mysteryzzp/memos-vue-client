@@ -210,7 +210,7 @@ function handleRequestDelete() {
               >
                 <ArchiveRestore v-if="isArchived" class="w-3.5 h-3.5 text-ink-subtle" />
                 <Archive v-else class="w-3.5 h-3.5 text-ink-subtle" />
-                <span>{{ isArchived ? '恢复为正常' : '归档' }}</span>
+                <span>{{ isArchived ? '取消归档' : '归档' }}</span>
               </button>
 
               <div class="my-1 border-t border-line" />

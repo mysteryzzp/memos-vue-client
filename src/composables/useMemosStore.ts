@@ -473,7 +473,7 @@ export async function restoreMemo(memo: MemoItem): Promise<void> {
     pinnedCount.value += 1;
   }
   void refreshStats();
-  pushToast('已恢复为正常笔记', 'success', 2200);
+  pushToast('已取消归档', 'success', 2200);
 }
 
 export async function deleteMemoPermanently(memo: MemoItem): Promise<void> {
